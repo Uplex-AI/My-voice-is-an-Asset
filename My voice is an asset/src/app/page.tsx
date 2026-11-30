@@ -64,9 +64,9 @@ export default async function HomePage() {
           </div>
         </section>}
 
-        <section className="section founder-section" data-sc-act="flow">
+        <section className="section founder-section">
           <div className="wrap founder-layout">
-            <Reveal className="founder-image-wrap"><div className="founder-photo-placeholder" data-sc-reveal="left" data-sc-reveal-at="0.08 0.55"><Image className="founder-portrait" src="/images/Paul Chilufya mic.png" alt="Paul Chilufya Mwape, Founder and Host" fill sizes="(max-width: 820px) 100vw, 45vw" /><span className="photo-note">Paul</span></div><span className="founder-caption"><span>01 / THE HOST</span><span>My Voice Is an Asset TV</span></span></Reveal>
+            <div className="founder-image-wrap" data-sc-act="flow"><div className="founder-photo-placeholder" data-sc-reveal="left" data-sc-reveal-at="0.04 0.38"><Image className="founder-portrait" src="/images/Paul Chilufya mic.png" alt="Paul Chilufya Mwape, Founder and Host" fill sizes="(max-width: 820px) 100vw, 45vw" /><span className="photo-note">Paul</span></div><span className="founder-caption"><span>01 / THE HOST</span><span>My Voice Is an Asset TV</span></span></div>
             <Reveal className="founder-copy" delay={120}><SectionEyebrow>MEET THE FOUNDER & HOST</SectionEyebrow><h2>Paul Chilufya Mwape</h2><p className="founder-lede">A voice from Mumbwa, creating space for the next generation to speak with purpose.</p><p>Paul is a third-year Law student at the National Institute of Public Administration (NIPA), passionate about content and helping people. He founded this platform because he believes every voice can create opportunity and impact.</p><Link className="text-link" prefetch href="/about">Discover the story <ArrowRight size={16} /></Link><blockquote><span>“</span><p>You may not have everything, but you have a voice. That voice is an asset. Use it. Own it. Let the world hear it.</p><cite>— Paul Chilufya Mwape</cite></blockquote></Reveal>
           </div>
         </section>

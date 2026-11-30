@@ -4,9 +4,14 @@ import { useEffect } from "react";
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 
+type ScrollCraftReveal = { el: Element; from: number; to: number };
+type ScrollCraftInstance = {
+  layout: () => void;
+  acts?: Array<{ reveals?: ScrollCraftReveal[] }>;
+};
 type ScrollCraftApi = {
-  mount: (root: ParentNode) => { layout: () => void };
-  instances: Array<{ layout: () => void }>;
+  mount: (root: ParentNode) => ScrollCraftInstance;
+  instances: ScrollCraftInstance[];
 };
 
 declare global {
@@ -48,13 +53,34 @@ function revealInView(root: ParentNode) {
   return () => io.disconnect();
 }
 
+function tuneFounderReveal() {
+  const photo = document.querySelector<HTMLElement>(".founder-photo-placeholder[data-sc-reveal]");
+  if (!photo) return;
+  const desktop = window.matchMedia("(min-width: 821px)").matches;
+  const from = desktop ? 0.05 : 0.04;
+  const to = desktop ? 0.5 : 0.38;
+  photo.setAttribute("data-sc-reveal-at", `${from} ${to}`);
+  window.ScrollCraft?.instances.forEach((instance) => {
+    instance.acts?.forEach((act) => {
+      act.reveals?.forEach((reveal) => {
+        if (reveal.el === photo) {
+          reveal.from = from;
+          reveal.to = to;
+        }
+      });
+    });
+  });
+}
+
 function refreshScrollCraft() {
   const api = window.ScrollCraft;
   if (!api) return;
   if (!api.instances.length) {
     api.mount(document.body);
+    tuneFounderReveal();
     return;
   }
+  tuneFounderReveal();
   api.instances.forEach((instance) => instance.layout());
 }
 
@@ -72,13 +98,21 @@ export function ScrollCraftRuntime() {
       return true;
     };
 
-    if (start()) return () => stopReveal();
+    const onResize = () => tuneFounderReveal();
+    window.addEventListener("resize", onResize);
+    if (start()) {
+      return () => {
+        window.removeEventListener("resize", onResize);
+        stopReveal();
+      };
+    }
     const timer = window.setInterval(() => {
       tries += 1;
       if (start() || tries > 40) window.clearInterval(timer);
     }, 50);
     return () => {
       window.clearInterval(timer);
+      window.removeEventListener("resize", onResize);
       stopReveal();
     };
   }, [pathname]);
