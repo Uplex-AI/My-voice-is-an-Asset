@@ -1,0 +1,31 @@
+# Dependencies and local installs
+node_modules/
+
+# Next.js / OpenNext / Wrangler build and local state
+.next/
+.open-next/
+.wrangler/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Secrets and local env (keep examples)
+.env
+.env.*
+!.env.example
+.dev.vars
+!.dev.vars.example
+
+# OS and editor
+.DS_Store
+.vscode/
+.idea/
+
+# Local databases / sqlite journals
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# Duplicate archive of Photos/
+Photos.zip
