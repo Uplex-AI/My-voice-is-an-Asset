@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, AudioLines, Compass, Headphones, Lightbulb, M
 import { SiteLayout, Reveal, SectionEyebrow } from "@/components/site-shell";
 import { ConnectButton } from "@/components/connect-modal";
 import { ContactForm, EpisodeCard, EpisodeEmptyState, WhatsAppCard } from "@/components/public-blocks";
+import { ReachCounter } from "@/components/reach-counter";
 import { getDatabase, getPublicSite } from "@/lib/database";
 
 export const revalidate = 60;
@@ -32,20 +33,20 @@ export default async function HomePage() {
     <SiteLayout channelUrl={settings.youtubeChannel} phone={settings.phone}>
       <main>
         <section className="hero" aria-labelledby="hero-title" data-sc-act="flow">
-          <div className="hero-stage">
+          <div className="hero-stage" data-sc-spotlight>
             <div className="hero-image" aria-hidden="true" data-sc-parallax="-1.15" style={settings.heroImageUrl ? { backgroundImage: `linear-gradient(90deg, rgba(3,13,29,.84), rgba(3,22,50,.38) 70%), url("${settings.heroImageUrl}")` } : undefined} />
             <div className="hero-mid-glow" aria-hidden="true" data-sc-parallax="-0.55" />
             <div className="hero-grid-lines" aria-hidden="true" data-sc-parallax="-0.35" />
             <div className="wrap hero-content">
               <div className="hero-copy">
                 <span className="hero-kicker"><span className="live-dot" />A PLATFORM FOR THE NEXT GENERATION</span>
-                <h1 id="hero-title">{settings.heroHeadline === approvedHeadline ? <>Where Voices Find Purpose and Stories <em>Create Impact.</em></> : settings.heroHeadline}</h1>
+                <h1 id="hero-title">{settings.heroHeadline === approvedHeadline ? <>Where Voices Find Purpose and Stories <em className="hero-impact-fade">Create Impact.</em></> : settings.heroHeadline}</h1>
                 <p className="hero-subtitle">{settings.heroSubtext}</p>
                 <div className="hero-actions">
                   <Link className="button button-primary" prefetch href="/episodes">{settings.heroPrimaryLabel} <ArrowRight size={17} /></Link>
                   <ConnectButton className="button button-ghost" reason="Guest Appearance"><UsersRound size={16} /> {settings.heroSecondaryLabel}</ConnectButton>
                 </div>
-                <div className="hero-meta"><span className="host-tag"><Mic2 size={15} /> Hosted by Paul Chilufya Mwape</span><span className="reach-tag"><strong>{settings.socialProof}</strong></span></div>
+                <div className="hero-meta"><span className="host-tag"><Mic2 size={15} /> Hosted by Paul Chilufya Mwape</span><span className="reach-tag"><ReachCounter text={settings.socialProof} /></span></div>
               </div>
               <div className="hero-photo-caption" data-sc-parallax="0.4"><AudioLines size={18} /><span>Real voices. Real stories.</span><span className="caption-line" /></div>
             </div>

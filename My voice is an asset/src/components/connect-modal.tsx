@@ -5,6 +5,7 @@ import { ArrowUpRight, X } from "lucide-react";
 import { ContactForm } from "@/components/public-blocks";
 
 type ConnectContextValue = {
+  isOpen: boolean;
   openConnect: (reason?: string) => void;
   closeConnect: () => void;
 };
@@ -43,7 +44,7 @@ export function ConnectProvider({ children }: { children: ReactNode }) {
   }, [open, closeConnect]);
 
   return (
-    <ConnectContext.Provider value={{ openConnect, closeConnect }}>
+    <ConnectContext.Provider value={{ isOpen: open, openConnect, closeConnect }}>
       {children}
       {open && (
         <div className="connect-popup-backdrop" role="presentation" onClick={closeConnect}>
@@ -92,8 +93,9 @@ export function ConnectButton({
 }
 
 export function NavConnectButton() {
+  const { isOpen } = useConnect();
   return (
-    <ConnectButton className="nav-subscribe">
+    <ConnectButton className={`nav-subscribe${isOpen ? " is-active" : ""}`}>
       Connect <ArrowUpRight size={15} />
     </ConnectButton>
   );
