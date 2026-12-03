@@ -2,9 +2,9 @@
   "name": "my-voice-is-an-asset",
   "private": true,
   "scripts": {
-    "dev": "corepack pnpm --dir \"./My voice is an asset\" dev",
-    "build": "corepack pnpm --dir \"./My voice is an asset\" build",
-    "start": "corepack pnpm --dir \"./My voice is an asset\" start",
-    "db:setup": "corepack pnpm --dir \"./My voice is an asset\" db:setup"
+    "dev": "npm --prefix \"./My voice is an asset\" run dev",
+    "build": "npm --prefix \"./My voice is an asset\" run build",
+    "start": "npm --prefix \"./My voice is an asset\" run start",
+    "db:setup": "npm --prefix \"./My voice is an asset\" run db:setup"
   }
 }
