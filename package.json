@@ -1,10 +1,14 @@
 {
   "name": "my-voice-is-an-asset",
   "private": true,
+  "workspaces": [
+    "My voice is an asset"
+  ],
   "scripts": {
     "dev": "npm --prefix \"./My voice is an asset\" run dev",
     "build": "npm --prefix \"./My voice is an asset\" run build",
     "start": "npm --prefix \"./My voice is an asset\" run start",
+    "lint": "npm --prefix \"./My voice is an asset\" run check",
     "db:setup": "npm --prefix \"./My voice is an asset\" run db:setup"
   }
 }
