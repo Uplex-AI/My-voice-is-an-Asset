@@ -1,6 +1,7 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
+import { readRuntimeEnv } from "./runtime-env";
 
 export const SESSION_COOKIE = "mv_admin_session";
 export const CSRF_COOKIE = "mv_csrf";
@@ -13,7 +14,7 @@ export type AppIdentity = {
 };
 
 function sessionSecret(): string | null {
-  const secret = process.env.SESSION_SECRET;
+  const secret = readRuntimeEnv("SESSION_SECRET");
   return secret && secret.length >= 32 ? secret : null;
 }
 
@@ -58,12 +59,13 @@ export function verifyCsrfToken(cookieValue: string | undefined, headerValue: st
 }
 
 export function isAdminEmail(email: string): boolean {
-  const configured = process.env.ADMIN_EMAIL?.trim().toLowerCase() || "paulcmwape12@gmail.com";
+  const configured = readRuntimeEnv("ADMIN_EMAIL")?.toLowerCase();
+  if (!configured) return false;
   return email.trim().toLowerCase() === configured;
 }
 
 export function verifyAdminPassword(email: string, password: string): boolean {
-  const expected = process.env.ADMIN_PASSWORD;
+  const expected = readRuntimeEnv("ADMIN_PASSWORD");
   return Boolean(expected && isAdminEmail(email) && safeEqual(password, expected));
 }
 

@@ -4,7 +4,7 @@ import { SiteLayout, SectionEyebrow } from "@/components/site-shell";
 import { EpisodeCard, EpisodeEmptyState } from "@/components/public-blocks";
 import { getPublicSite } from "@/lib/database";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Episodes", description: "Watch conversations from My Voice Is an Asset TV. Each episode links directly to its YouTube video.", openGraph: { type: "website", siteName: "My Voice Is an Asset TV", title: "Episodes | My Voice Is an Asset TV", description: "Watch conversations from My Voice Is an Asset TV. Each episode links directly to its YouTube video." }, twitter: { card: "summary_large_image", title: "Episodes | My Voice Is an Asset TV", description: "Watch conversations from My Voice Is an Asset TV. Each episode links directly to its YouTube video." } };
 
 export default async function EpisodesPage() {

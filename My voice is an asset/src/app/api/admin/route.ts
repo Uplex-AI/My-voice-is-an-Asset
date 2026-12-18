@@ -5,8 +5,8 @@ import {
   deleteEpisode,
   deleteProfile,
   deleteRecognition,
-  getDatabase,
   getStore,
+  isDatabaseReachable,
   reorderEpisodes,
   saveEpisode,
   saveMessageStatus,
@@ -23,9 +23,15 @@ class AdminInputError extends Error {}
 export async function GET(request: NextRequest) {
   const identity = await getAdminIdentity();
   if (!identity) return NextResponse.json({ error: "Admin sign-in required." }, { status: 401 });
-  const store = await getStore();
+  let store;
+  try {
+    store = await getStore();
+  } catch (error) {
+    console.error("Admin data could not be loaded.", error);
+    return NextResponse.json({ error: "The dashboard could not be loaded. Please try again." }, { status: 500 });
+  }
   const response = NextResponse.json({
-    storageMode: getDatabase() ? "neon" : "memory", analyticsAvailable: false,
+    storageMode: isDatabaseReachable() ? "neon" : "memory", analyticsAvailable: false,
     admin: { name: identity.name, email: identity.email },
     episodes: [...store.episodes].sort((a, b) => a.order - b.order),
     messages: [...store.messages].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
