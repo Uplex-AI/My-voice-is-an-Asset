@@ -1,11 +1,7 @@
 import "server-only";
-import { cache } from "react";
 import { revalidateTag, unstable_cache } from "next/cache";
 import { neon, neonConfig, type NeonQueryFunction } from "@neondatabase/serverless";
 import { readRuntimeEnv } from "./runtime-env";
-
-// The HTTP driver uses fetch, which is what Cloudflare Workers provide.
-neonConfig.poolQueryViaFetch = true;
 import {
   getPreviewStore,
   type ContactMessage,
@@ -16,6 +12,9 @@ import {
   type Recognition,
   type SiteSettings,
 } from "./store";
+
+// The HTTP driver uses fetch, which is what Cloudflare Workers provide.
+neonConfig.poolQueryViaFetch = true;
 
 export type PublicSite = Omit<PreviewStore, "messages">;
 const PUBLIC_SITE_TAG = "public-site";
@@ -40,8 +39,6 @@ function invalidatePublicSite() {
 
 type DatabaseClient = NeonQueryFunction<false, false>;
 
-let cachedUrl: string | undefined;
-let cachedClient: DatabaseClient | undefined;
 let databaseReachable = false;
 
 export function isDatabaseReachable(): boolean {
@@ -51,18 +48,13 @@ export function isDatabaseReachable(): boolean {
 export function getDatabase(): DatabaseClient | null {
   const url = readRuntimeEnv("DATABASE_URL");
   if (!url) return null;
-  if (url !== cachedUrl || !cachedClient) {
-    try {
-      cachedClient = neon<false, false>(url);
-      cachedUrl = url;
-    } catch (error) {
-      console.error("Neon client could not be created; continuing without a database.", error);
-      cachedUrl = undefined;
-      cachedClient = undefined;
-      return null;
-    }
+  try {
+    // A new HTTP client per call avoids reusing a request-scoped fetch across Workers invocations.
+    return neon<false, false>(url);
+  } catch (error) {
+    console.error("Neon client could not be created; continuing without a database.", error);
+    return null;
   }
-  return cachedClient ?? null;
 }
 
 export async function getStore(): Promise<PreviewStore> {
@@ -162,17 +154,24 @@ async function loadPublicSite(): Promise<PublicSite> {
   }
 }
 
-export const getPublicSite = cache(async () => {
+const readCachedPublicSite = unstable_cache(loadPublicSite, [PUBLIC_SITE_TAG], {
+  tags: [PUBLIC_SITE_TAG],
+  revalidate: 60,
+});
+
+export async function getPublicSite(): Promise<PublicSite> {
   try {
-    return await unstable_cache(loadPublicSite, [PUBLIC_SITE_TAG], {
-      tags: [PUBLIC_SITE_TAG],
-      revalidate: 60,
-    })();
+    return await readCachedPublicSite();
   } catch (error) {
     console.error("Public site cache unavailable; reading the database directly.", error);
-    return loadPublicSite();
+    try {
+      return await loadPublicSite();
+    } catch (inner) {
+      console.error("Public site read failed; using local preview data.", inner);
+      return withoutMessages(getPreviewStore());
+    }
   }
-});
+}
 
 export async function saveEpisode(episode: Episode): Promise<void> {
   const sql = getDatabase();

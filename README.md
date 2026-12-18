@@ -7,9 +7,9 @@ Public site and admin for the platform.
 ```sh
 cd "My voice is an asset"
 cp .env.example .env.local
-pnpm install
-pnpm run db:setup
-pnpm run dev
+npm install
+npm run db:setup
+npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). Admin is at `/admin`.
@@ -18,23 +18,31 @@ Put `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `SESSION_SECRET` in `.e
 
 ## Deploy to Cloudflare Workers
 
-From `My voice is an asset/`:
+The app in `My voice is an asset/` deploys with `@opennextjs/cloudflare` to the Worker `myvoice-uplex`. Install dependencies from the repository root so the workspace lockfile is used.
 
 ```sh
 cd "My voice is an asset"
-pnpm install
-pnpm run build:cf
+npm run build:cf
 npx wrangler deploy --dry-run
-pnpm run deploy:cf
+npm run deploy:cf
 ```
 
-`build:cf` runs `opennextjs-cloudflare build` (Next.js build, then the OpenNext Worker bundle). `deploy:cf` builds again and runs `opennextjs-cloudflare deploy`. Preview the Worker locally with `pnpm run preview:cf`. Install from `pnpm-lock.yaml`; that lockfile includes `@opennextjs/cloudflare` and `wrangler`.
+`build:cf` runs `opennextjs-cloudflare build`. `deploy:cf` builds again, then runs `opennextjs-cloudflare deploy`. Preview the Workers runtime locally with `npm run preview:cf`.
 
-Set these as Worker secrets or dashboard runtime variables (and as Workers Builds variables if the build should read the database):
+Set these as Worker secrets for runtime, and as Workers Builds variables when a build needs them:
 
-- `DATABASE_URL` — Neon connection string. When it is unset, public pages render from local preview content and contact/admin writes stay in memory.
-- `ADMIN_EMAIL` — admin sign-in address
-- `ADMIN_PASSWORD` — admin sign-in password
-- `SESSION_SECRET` — at least 32 random characters
+| Name | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Neon connection string. When it is unset, public pages render from preview content and contact messages stay in memory for that isolate. |
+| `ADMIN_EMAIL` | Email allowed to sign in at `/admin`. |
+| `ADMIN_PASSWORD` | Password for that admin email. |
+| `SESSION_SECRET` | HMAC secret for the admin session cookie. At least 32 characters. |
 
-Do not put those values in `wrangler.jsonc` or in git.
+```sh
+npx wrangler secret put DATABASE_URL
+npx wrangler secret put ADMIN_EMAIL
+npx wrangler secret put ADMIN_PASSWORD
+npx wrangler secret put SESSION_SECRET
+```
+
+Do not put real values in the repository or in `wrangler.jsonc`. `.env.example` and `.dev.vars.example` contain placeholders only.

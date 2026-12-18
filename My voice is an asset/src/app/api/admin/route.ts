@@ -23,7 +23,7 @@ class AdminInputError extends Error {}
 export async function GET(request: NextRequest) {
   const identity = await getAdminIdentity();
   if (!identity) return NextResponse.json({ error: "Admin sign-in required." }, { status: 401 });
-  let store;
+  let store: Awaited<ReturnType<typeof getStore>>;
   try {
     store = await getStore();
   } catch (error) {

@@ -15,9 +15,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Sign-in must start from this website." }, { status: 403 });
   }
 
+  const adminEmail = readRuntimeEnv("ADMIN_EMAIL");
   const adminPassword = readRuntimeEnv("ADMIN_PASSWORD");
   const sessionSecret = readRuntimeEnv("SESSION_SECRET");
-  const adminEmail = readRuntimeEnv("ADMIN_EMAIL");
   if (!adminEmail || !adminPassword || !sessionSecret || sessionSecret.length < 32) {
     return NextResponse.json({ error: "Admin sign-in is not configured. Set ADMIN_EMAIL, ADMIN_PASSWORD, and a SESSION_SECRET of at least 32 characters." }, { status: 503 });
   }

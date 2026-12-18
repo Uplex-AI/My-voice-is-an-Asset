@@ -1,27 +1,30 @@
-import { getCloudflareContext } from "@opennextjs/cloudflare";
+const CLOUDFLARE_CONTEXT = Symbol.for("__cloudflare-context__");
 
-function trimmed(value: unknown): string | undefined {
+type CloudflareRequestContext = {
+  env?: Record<string, unknown>;
+};
+
+function nonempty(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined;
-  const next = value.trim();
-  return next.length > 0 ? next : undefined;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
+function readCloudflareBinding(name: string): string | undefined {
+  try {
+    const context = (globalThis as Record<symbol, CloudflareRequestContext | undefined>)[CLOUDFLARE_CONTEXT];
+    return nonempty(context?.env?.[name]);
+  } catch (error) {
+    console.error(`Could not read ${name} from the Cloudflare request context.`, error);
+    return undefined;
+  }
 }
 
 /**
- * Read a runtime secret from Next.js env files or the Cloudflare Worker env.
- * Missing bindings and static generation both resolve to undefined.
+ * Read a server secret at request time.
+ * Next.js env files populate `process.env`. OpenNext also copies Worker secrets there,
+ * and the request context covers a secret before that copy runs.
  */
 export function readRuntimeEnv(name: string): string | undefined {
-  const fromProcess = trimmed(process.env[name]);
-  if (fromProcess) return fromProcess;
-
-  // Static generation has no Worker binding. Skip the lookup so missing
-  // secrets fall through to preview data instead of failing the build.
-  if (process.env.NEXT_PHASE === "phase-production-build") return undefined;
-
-  try {
-    const { env } = getCloudflareContext();
-    return trimmed((env as unknown as Record<string, unknown>)[name]);
-  } catch {
-    return undefined;
-  }
+  return nonempty(process.env[name]) ?? readCloudflareBinding(name);
 }
