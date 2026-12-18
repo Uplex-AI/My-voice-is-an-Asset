@@ -9,6 +9,8 @@
     "build": "npm --prefix \"./My voice is an asset\" run build",
     "start": "npm --prefix \"./My voice is an asset\" run start",
     "lint": "npm --prefix \"./My voice is an asset\" run check",
-    "db:setup": "npm --prefix \"./My voice is an asset\" run db:setup"
+    "db:setup": "npm --prefix \"./My voice is an asset\" run db:setup",
+    "build:cf": "npm --prefix \"./My voice is an asset\" run build:cf",
+    "deploy:cf": "npm --prefix \"./My voice is an asset\" run deploy:cf"
   }
 }

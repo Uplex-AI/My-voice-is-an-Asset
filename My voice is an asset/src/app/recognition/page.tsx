@@ -4,7 +4,7 @@ import Link from "next/link";
 import { SiteLayout, SectionEyebrow } from "@/components/site-shell";
 import { getPublicSite } from "@/lib/database";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Recognition & Impact", description: "Verified recognition and milestones from My Voice Is an Asset TV.", openGraph: { type: "website", siteName: "My Voice Is an Asset TV", title: "Recognition & Impact | My Voice Is an Asset TV", description: "Verified recognition and milestones from My Voice Is an Asset TV." }, twitter: { card: "summary_large_image", title: "Recognition & Impact | My Voice Is an Asset TV", description: "Verified recognition and milestones from My Voice Is an Asset TV." } };
 
 export default async function RecognitionPage() {

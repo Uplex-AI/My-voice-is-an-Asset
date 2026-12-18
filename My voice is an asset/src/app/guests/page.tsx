@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import { SiteLayout, SectionEyebrow } from "@/components/site-shell";
 import { getPublicSite } from "@/lib/database";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Our Guests", description: "Meet the voices and guests who have shared their stories on My Voice Is an Asset TV.", openGraph: { type: "website", siteName: "My Voice Is an Asset TV", title: "Our Guests | My Voice Is an Asset TV", description: "Meet the voices and guests who have shared their stories on My Voice Is an Asset TV." }, twitter: { card: "summary_large_image", title: "Our Guests | My Voice Is an Asset TV", description: "Meet the voices and guests who have shared their stories on My Voice Is an Asset TV." } };
 
 export default async function GuestsPage() {
