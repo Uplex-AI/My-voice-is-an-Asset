@@ -1,4 +1,5 @@
+NEXTJS_ENV=development
 DATABASE_URL=
-ADMIN_EMAIL=paulcmwape12@gmail.com
-ADMIN_PASSWORD=
-SESSION_SECRET=
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=replace-with-strong-password
+SESSION_SECRET=generate-at-least-32-characters-with-openssl-rand-base64-32

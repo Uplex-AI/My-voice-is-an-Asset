@@ -23,7 +23,13 @@ class AdminInputError extends Error {}
 export async function GET(request: NextRequest) {
   const identity = await getAdminIdentity();
   if (!identity) return NextResponse.json({ error: "Admin sign-in required." }, { status: 401 });
-  const store = await getStore();
+  let store: Awaited<ReturnType<typeof getStore>>;
+  try {
+    store = await getStore();
+  } catch (error) {
+    console.error("Admin data could not be loaded.", error);
+    return NextResponse.json({ error: "The dashboard could not be loaded. Please try again." }, { status: 500 });
+  }
   const response = NextResponse.json({
     storageMode: getDatabase() ? "neon" : "memory", analyticsAvailable: false,
     admin: { name: identity.name, email: identity.email },

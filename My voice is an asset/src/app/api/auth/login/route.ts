@@ -8,15 +8,18 @@ import {
   SESSION_COOKIE,
   verifyAdminPassword,
 } from "@/lib/auth";
+import { readRuntimeEnv } from "@/lib/runtime-env";
 
 export async function POST(request: NextRequest) {
   if (!isSameOriginRequest(request)) {
     return NextResponse.json({ error: "Sign-in must start from this website." }, { status: 403 });
   }
 
-  const { ADMIN_PASSWORD, SESSION_SECRET } = process.env;
-  if (!ADMIN_PASSWORD || !SESSION_SECRET || SESSION_SECRET.length < 32) {
-    return NextResponse.json({ error: "Admin sign-in is not configured. Set ADMIN_PASSWORD and a 32-character SESSION_SECRET." }, { status: 503 });
+  const adminEmail = readRuntimeEnv("ADMIN_EMAIL");
+  const adminPassword = readRuntimeEnv("ADMIN_PASSWORD");
+  const sessionSecret = readRuntimeEnv("SESSION_SECRET");
+  if (!adminEmail || !adminPassword || !sessionSecret || sessionSecret.length < 32) {
+    return NextResponse.json({ error: "Admin sign-in is not configured. Set ADMIN_EMAIL, ADMIN_PASSWORD, and a SESSION_SECRET of at least 32 characters." }, { status: 503 });
   }
 
   let input: { email?: unknown; password?: unknown };

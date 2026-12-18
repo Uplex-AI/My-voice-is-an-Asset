@@ -1,7 +1,7 @@
 import "server-only";
-import { cache } from "react";
 import { revalidateTag, unstable_cache } from "next/cache";
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
+import { readRuntimeEnv } from "./runtime-env";
 import {
   getPreviewStore,
   type ContactMessage,
@@ -27,22 +27,25 @@ function withoutMessages(store: PreviewStore): PublicSite {
 }
 
 function invalidatePublicSite() {
-  revalidateTag(PUBLIC_SITE_TAG, "max");
+  try {
+    revalidateTag(PUBLIC_SITE_TAG, "max");
+  } catch (error) {
+    console.error("Could not revalidate the public site cache.", error);
+  }
 }
 
 type DatabaseClient = NeonQueryFunction<false, false>;
 
-let cachedUrl: string | undefined;
-let cachedClient: DatabaseClient | undefined;
-
 export function getDatabase(): DatabaseClient | null {
-  const url = process.env.DATABASE_URL;
+  const url = readRuntimeEnv("DATABASE_URL");
   if (!url) return null;
-  if (url !== cachedUrl) {
-    cachedUrl = url;
-    cachedClient = neon<false, false>(url);
+  try {
+    // A new HTTP client per call avoids reusing a request-scoped fetch across Workers invocations.
+    return neon<false, false>(url);
+  } catch (error) {
+    console.error("Neon client could not be created; continuing without a database.", error);
+    return null;
   }
-  return cachedClient ?? null;
 }
 
 export async function getStore(): Promise<PreviewStore> {
@@ -132,12 +135,24 @@ async function loadPublicSite(): Promise<PublicSite> {
   }
 }
 
-export const getPublicSite = cache(() =>
-  unstable_cache(loadPublicSite, [PUBLIC_SITE_TAG], {
-    tags: [PUBLIC_SITE_TAG],
-    revalidate: 60,
-  })(),
-);
+const readCachedPublicSite = unstable_cache(loadPublicSite, [PUBLIC_SITE_TAG], {
+  tags: [PUBLIC_SITE_TAG],
+  revalidate: 60,
+});
+
+export async function getPublicSite(): Promise<PublicSite> {
+  try {
+    return await readCachedPublicSite();
+  } catch (error) {
+    console.error("Public site cache failed; reading the site directly.", error);
+    try {
+      return await loadPublicSite();
+    } catch (inner) {
+      console.error("Public site read failed; using local preview data.", inner);
+      return withoutMessages(getPreviewStore());
+    }
+  }
+}
 
 export async function saveEpisode(episode: Episode): Promise<void> {
   const sql = getDatabase();

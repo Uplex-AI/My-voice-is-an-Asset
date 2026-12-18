@@ -21,7 +21,12 @@ export async function POST(request: NextRequest) {
   if (messageText.length < 5 || messageText.length > 5000) return NextResponse.json({ error: "Your message must be between 5 and 5,000 characters." }, { status: 400 });
 
   const persistent = Boolean(getDatabase());
-  await saveContactMessage({ id: crypto.randomUUID(), fullName, email, phone, reason, message: messageText, createdAt: new Date().toISOString(), status: "New" });
+  try {
+    await saveContactMessage({ id: crypto.randomUUID(), fullName, email, phone, reason, message: messageText, createdAt: new Date().toISOString(), status: "New" });
+  } catch (error) {
+    console.error("Contact message could not be saved.", error);
+    return NextResponse.json({ error: "Your message could not be saved. Please try again in a moment." }, { status: 500 });
+  }
   return NextResponse.json({
     ok: true,
     persistent,
