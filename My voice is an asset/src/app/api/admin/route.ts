@@ -5,8 +5,8 @@ import {
   deleteEpisode,
   deleteProfile,
   deleteRecognition,
-  getDatabase,
   getStore,
+  isDatabaseReachable,
   reorderEpisodes,
   saveEpisode,
   saveMessageStatus,
@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "The dashboard could not be loaded. Please try again." }, { status: 500 });
   }
   const response = NextResponse.json({
-    storageMode: getDatabase() ? "neon" : "memory", analyticsAvailable: false,
+    storageMode: isDatabaseReachable() ? "neon" : "memory", analyticsAvailable: false,
     admin: { name: identity.name, email: identity.email },
     episodes: [...store.episodes].sort((a, b) => a.order - b.order),
     messages: [...store.messages].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { SiteLayout, SectionEyebrow } from "@/components/site-shell";
 import { getPublicSite } from "@/lib/database";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 export const metadata = { title: "About", description: "Learn why My Voice Is an Asset TV creates space for young people to share stories, ideas, and perspectives.", openGraph: { type: "website", siteName: "My Voice Is an Asset TV", title: "About | My Voice Is an Asset TV", description: "Learn why My Voice Is an Asset TV creates space for young people to share stories, ideas, and perspectives." }, twitter: { card: "summary_large_image", title: "About | My Voice Is an Asset TV", description: "Learn why My Voice Is an Asset TV creates space for young people to share stories, ideas, and perspectives." } };
 
 const principles = [

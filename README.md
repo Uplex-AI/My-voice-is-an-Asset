@@ -18,7 +18,7 @@ Put `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `SESSION_SECRET` in `.e
 
 ## Deploy to Cloudflare Workers
 
-The app in `My voice is an asset/` deploys with `@opennextjs/cloudflare` to the Worker `myvoice-uplex`.
+The app in `My voice is an asset/` deploys with `@opennextjs/cloudflare` to the Worker `myvoice-uplex`. Install dependencies from the repository root so the workspace lockfile is used.
 
 ```sh
 cd "My voice is an asset"
@@ -27,7 +27,7 @@ npx wrangler deploy --dry-run
 npm run deploy:cf
 ```
 
-`build:cf` runs `opennextjs-cloudflare build`. `deploy:cf` runs that build, then `opennextjs-cloudflare deploy`. Preview the Workers runtime locally with `npm run preview:cf`.
+`build:cf` runs `opennextjs-cloudflare build`. `deploy:cf` builds again, then runs `opennextjs-cloudflare deploy`. Preview the Workers runtime locally with `npm run preview:cf`.
 
 Set these as Worker secrets for runtime, and as Workers Builds variables when a build needs them:
 
@@ -45,4 +45,4 @@ npx wrangler secret put ADMIN_PASSWORD
 npx wrangler secret put SESSION_SECRET
 ```
 
-Do not put real values in the repository. `.env.example` and `.dev.vars.example` contain placeholders only.
+Do not put real values in the repository or in `wrangler.jsonc`. `.env.example` and `.dev.vars.example` contain placeholders only.

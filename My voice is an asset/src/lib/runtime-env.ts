@@ -22,9 +22,9 @@ function readCloudflareBinding(name: string): string | undefined {
 
 /**
  * Read a server secret at request time.
- * Bracket access stays live after OpenNext copies Worker secrets onto `process.env`.
- * The Cloudflare context covers the same secrets when that copy has not run yet.
+ * Next.js env files populate `process.env`. OpenNext also copies Worker secrets there,
+ * and the request context covers a secret before that copy runs.
  */
 export function readRuntimeEnv(name: string): string | undefined {
-  return readCloudflareBinding(name) ?? nonempty(process.env[name]);
+  return nonempty(process.env[name]) ?? readCloudflareBinding(name);
 }

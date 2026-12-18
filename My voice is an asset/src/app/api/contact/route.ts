@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
     await saveContactMessage({ id: crypto.randomUUID(), fullName, email, phone, reason, message: messageText, createdAt: new Date().toISOString(), status: "New" });
   } catch (error) {
     console.error("Contact message could not be saved.", error);
-    return NextResponse.json({ error: "Your message could not be saved. Please try again in a moment." }, { status: 500 });
+    return NextResponse.json({ error: "Your message could not be saved right now. Please try again, or reach out by email or WhatsApp." }, { status: 503 });
   }
   return NextResponse.json({
     ok: true,

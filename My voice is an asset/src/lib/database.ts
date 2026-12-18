@@ -1,6 +1,6 @@
 import "server-only";
 import { revalidateTag, unstable_cache } from "next/cache";
-import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
+import { neon, neonConfig, type NeonQueryFunction } from "@neondatabase/serverless";
 import { readRuntimeEnv } from "./runtime-env";
 import {
   getPreviewStore,
@@ -12,6 +12,9 @@ import {
   type Recognition,
   type SiteSettings,
 } from "./store";
+
+// The HTTP driver uses fetch, which is what Cloudflare Workers provide.
+neonConfig.poolQueryViaFetch = true;
 
 export type PublicSite = Omit<PreviewStore, "messages">;
 const PUBLIC_SITE_TAG = "public-site";
@@ -30,11 +33,17 @@ function invalidatePublicSite() {
   try {
     revalidateTag(PUBLIC_SITE_TAG, "max");
   } catch (error) {
-    console.error("Could not revalidate the public site cache.", error);
+    console.error("Public site cache invalidation failed.", error);
   }
 }
 
 type DatabaseClient = NeonQueryFunction<false, false>;
+
+let databaseReachable = false;
+
+export function isDatabaseReachable(): boolean {
+  return databaseReachable;
+}
 
 export function getDatabase(): DatabaseClient | null {
   const url = readRuntimeEnv("DATABASE_URL");
@@ -50,7 +59,10 @@ export function getDatabase(): DatabaseClient | null {
 
 export async function getStore(): Promise<PreviewStore> {
   const sql = getDatabase();
-  if (!sql) return getPreviewStore();
+  if (!sql) {
+    databaseReachable = false;
+    return getPreviewStore();
+  }
 
   try {
   const [row] = await sql`
@@ -80,6 +92,7 @@ export async function getStore(): Promise<PreviewStore> {
     throw new Error("Neon tables are not set up yet. Run `pnpm db:setup` and try again.");
   }
 
+  databaseReachable = true;
   return {
     episodes: row.episodes as Episode[],
     messages: row.messages as ContactMessage[],
@@ -90,13 +103,17 @@ export async function getStore(): Promise<PreviewStore> {
   };
   } catch (error) {
     console.error("Neon store read failed; using local preview data.", error);
+    databaseReachable = false;
     return getPreviewStore();
   }
 }
 
 async function loadPublicSite(): Promise<PublicSite> {
   const sql = getDatabase();
-  if (!sql) return withoutMessages(getPreviewStore());
+  if (!sql) {
+    databaseReachable = false;
+    return withoutMessages(getPreviewStore());
+  }
 
   try {
     const [row] = await sql`
@@ -122,6 +139,7 @@ async function loadPublicSite(): Promise<PublicSite> {
       throw new Error("Neon tables are not set up yet. Run `pnpm db:setup` and try again.");
     }
 
+    databaseReachable = true;
     return {
       episodes: row.episodes as Episode[],
       guests: row.guests as Profile[],
@@ -131,6 +149,7 @@ async function loadPublicSite(): Promise<PublicSite> {
     };
   } catch (error) {
     console.error("Neon public site read failed; using local preview data.", error);
+    databaseReachable = false;
     return withoutMessages(getPreviewStore());
   }
 }
@@ -144,7 +163,7 @@ export async function getPublicSite(): Promise<PublicSite> {
   try {
     return await readCachedPublicSite();
   } catch (error) {
-    console.error("Public site cache failed; reading the site directly.", error);
+    console.error("Public site cache unavailable; reading the database directly.", error);
     try {
       return await loadPublicSite();
     } catch (inner) {

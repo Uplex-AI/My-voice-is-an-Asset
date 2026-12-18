@@ -5,9 +5,9 @@ import { SiteLayout, Reveal, SectionEyebrow } from "@/components/site-shell";
 import { ConnectButton } from "@/components/connect-modal";
 import { ContactForm, EpisodeCard, EpisodeEmptyState, WhatsAppCard } from "@/components/public-blocks";
 import { ReachCounter } from "@/components/reach-counter";
-import { getDatabase, getPublicSite } from "@/lib/database";
+import { getPublicSite, isDatabaseReachable } from "@/lib/database";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Where Voices Find Purpose | My Voice Is an Asset TV",
   description: "A platform amplifying the voices, stories and ideas of young people who are ready to make a difference.",
@@ -26,7 +26,7 @@ const approvedHeadline = "Where Voices Find Purpose and Stories Create Impact.";
 
 export default async function HomePage() {
   const { settings, episodes } = await getPublicSite();
-  const persistent = Boolean(getDatabase());
+  const persistent = isDatabaseReachable();
   const featuredEpisodes = episodes.filter((episode) => episode.status === "published" && episode.featured && episode.title.trim()).sort((a, b) => a.order - b.order).slice(0, 5);
   const videoPreviews = episodes.filter((episode) => episode.status === "draft" && episode.youtubeUrl && episode.thumbnailUrl).sort((a, b) => a.order - b.order);
   return (
